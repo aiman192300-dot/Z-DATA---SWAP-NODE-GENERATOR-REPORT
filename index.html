@@ -1,0 +1,1046 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Time Table &amp; Ticket Record Generator</title>
+  <style>
+    :root {
+      --bg-body: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-hover: #243247;
+      --bg-input: #0b1120;
+      --border-color: #334155;
+      --border-focus: #6366f1;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-indigo: #6366f1;
+      --accent-indigo-hover: #4f46e5;
+      --accent-emerald: #10b981;
+      --accent-emerald-hover: #059669;
+      --accent-rose: #f43f5e;
+      --accent-rose-hover: #e11d48;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.35), 0 8px 10px -6px rgba(0, 0, 0, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 1.25rem;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.875rem;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--accent-indigo), #818cf8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .brand p {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.375rem 0.75rem;
+      border-radius: 9999px;
+      background-color: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #6ee7b7;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--accent-emerald);
+      box-shadow: 0 0 8px var(--accent-emerald);
+    }
+
+    /* Two-column Dashboard Layout */
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (min-width: 1024px) {
+      .grid-layout {
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+      }
+    }
+
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* Card Component */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 1.5rem;
+      }
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .step-badge {
+      background-color: rgba(99, 102, 241, 0.18);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.25rem 0.6rem;
+      border-radius: 9999px;
+      white-space: nowrap;
+    }
+
+    .card-header h2 {
+      font-size: 1.075rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* Form Controls */
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.35rem;
+    }
+
+    textarea,
+    input[type="text"],
+    input[type="time"] {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 0.6rem 0.75rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="time"] {
+      color-scheme: dark;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      padding: 0.42rem 0.5rem;
+      cursor: pointer;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 145px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      line-height: 1.55;
+    }
+
+    textarea:focus,
+    input[type="text"]:focus,
+    input[type="time"]:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.85rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.55rem 0.95rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-indigo);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-indigo-hover);
+    }
+
+    .btn-emerald {
+      background-color: var(--accent-emerald);
+      color: #ffffff;
+    }
+
+    .btn-emerald:hover {
+      background-color: var(--accent-emerald-hover);
+    }
+
+    .btn-secondary {
+      background-color: #334155;
+      color: var(--text-primary);
+      border-color: #475569;
+    }
+
+    .btn-secondary:hover {
+      background-color: #475569;
+    }
+
+    .btn-danger {
+      background-color: rgba(244, 63, 94, 0.15);
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+
+    .btn-danger:hover {
+      background-color: rgba(244, 63, 94, 0.28);
+    }
+
+    .btn-xs {
+      padding: 0.35rem 0.6rem;
+      font-size: 0.75rem;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    /* Inline Input + Button Helper */
+    .input-with-btn {
+      display: flex;
+      gap: 0.5rem;
+      align-items: stretch;
+    }
+
+    .input-with-btn input[type="text"] {
+      flex: 1;
+    }
+
+    /* Header Controls Group */
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .format-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 0.25rem 0.55rem;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .format-toggle input[type="checkbox"] {
+      accent-color: var(--accent-indigo);
+      cursor: pointer;
+    }
+
+    /* Extracted Fields Grid */
+    .extracted-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+      margin-top: 1.15rem;
+      padding-top: 1.15rem;
+      border-top: 1px dashed var(--border-color);
+    }
+
+    @media (min-width: 640px) {
+      .extracted-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .extracted-grid .full-width {
+        grid-column: span 2;
+      }
+    }
+
+    .hint-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.65rem;
+    }
+
+    /* Step 2 Timetable List */
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .step-row {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      gap: 0.5rem 0.75rem;
+      align-items: center;
+      padding: 0.6rem 0.75rem;
+      border-radius: var(--radius-sm);
+      background-color: rgba(11, 17, 32, 0.55);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .step-row:hover {
+      border-color: #475569;
+      background-color: rgba(11, 17, 32, 0.85);
+    }
+
+    @media (min-width: 640px) {
+      .step-row {
+        grid-template-columns: 28px minmax(0, 1fr) 128px 136px auto;
+      }
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background-color: #334155;
+      color: var(--text-primary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-label {
+      font-size: 0.86rem;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .step-input {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+      font-size: 0.82rem !important;
+      padding: 0.45rem 0.55rem !important;
+      text-align: center;
+    }
+
+    .step-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    @media (max-width: 639px) {
+      .step-picker,
+      .step-input,
+      .step-actions {
+        grid-column: 2;
+      }
+    }
+
+    /* Sticky Right Preview Panel */
+    .sticky-panel {
+      position: sticky;
+      top: 1.25rem;
+    }
+
+    .preview-box {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.84rem;
+      line-height: 1.65;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 68vh;
+      overflow-y: auto;
+    }
+
+    .preview-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 480px) {
+      .preview-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background-color: #065f46;
+      color: #ecfdf5;
+      border: 1px solid #10b981;
+      padding: 0.75rem 1.1rem;
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">&#9201;</div>
+        <div>
+          <h1>Time Table &amp; Ticket Record Generator</h1>
+          <p>Whole machine replacement log parser &amp; formatter</p>
+        </div>
+      </div>
+      <div class="status-badge">
+        <span class="status-dot"></span>
+        Live Sync Ready
+      </div>
+    </header>
+
+    <!-- Main 2-Column Layout -->
+    <main class="grid-layout">
+      <!-- Left Column: Step 1 & Step 2 -->
+      <div class="left-column">
+        <!-- Step 1: Chinese Notification Parser -->
+        <section class="card">
+          <div class="card-header">
+            <div class="step-title">
+              <span class="step-badge">Step 1</span>
+              <h2>Chinese Notification Parser</h2>
+            </div>
+          </div>
+
+          <label for="rawNotice">Paste raw replacement notice (auto-parses on input):</label>
+          <textarea id="rawNotice" spellcheck="false">【换机通知】
+以下整机故障单已经安排备机，请尽快完成替换。
+故障SN：2UE01272
+故障机器位置：包间：C1-3.MY212，机柜：D12，机位：14
+故障单号：银河Z单号：Z261226010442795834
+备机SN：2UE401428
+备机位置：包间：C1-3.MY212，机柜：D14，机位：13</textarea>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btnParse">
+              <span>&#9889;</span> Parse &amp; Translate
+            </button>
+            <button type="button" class="btn btn-secondary" id="btnClearNotice">
+              Clear
+            </button>
+          </div>
+
+          <!-- Extracted & Editable Fields -->
+          <div class="extracted-grid">
+            <div>
+              <label for="recordDate">Date (DD/MM/YYYY)</label>
+              <div class="input-with-btn">
+                <input type="text" id="recordDate" value="26/12/2026" placeholder="DD/MM/YYYY" />
+                <button type="button" class="btn btn-secondary" id="btnToday">Today</button>
+              </div>
+            </div>
+            <div>
+              <label for="faultSn">Faulty SN</label>
+              <input type="text" id="faultSn" placeholder="e.g. 2UE401272" />
+            </div>
+            <div class="full-width">
+              <label for="faultLocation">Faulty Machine Location</label>
+              <input type="text" id="faultLocation" placeholder="Private Room: C1-3.MY212, Rack: D12, Slot: 14" />
+            </div>
+            <div class="full-width">
+              <label for="ticketNumber">Ticket Number</label>
+              <input type="text" id="ticketNumber" placeholder="Galaxy Z Ticket No.: Z261226010442795834" />
+            </div>
+            <div>
+              <label for="replacementSn">Replacement SN</label>
+              <input type="text" id="replacementSn" placeholder="e.g. 2UE401428" />
+            </div>
+            <div class="full-width">
+              <label for="replacementLocation">Replacement Location</label>
+              <input type="text" id="replacementLocation" placeholder="Private Room: C1-3.MY212, Rack: D14, Slot: 13" />
+            </div>
+          </div>
+          <p class="hint-text">Tip: You can manually edit any extracted field above—the live record updates immediately.</p>
+        </section>
+
+        <!-- Step 2: Time Table (14 Milestones) -->
+        <section class="card">
+          <div class="card-header">
+            <div class="step-title">
+              <span class="step-badge">Step 2</span>
+              <h2>Time Table (14 Milestones)</h2>
+            </div>
+            <div class="header-controls">
+              <label class="format-toggle" title="Switch milestone display between 12-hour (AM/PM) and 24-hour">
+                <input type="checkbox" id="toggle12Hour" checked />
+                <span>Format: <strong id="formatLabel">12h (AM/PM)</strong></span>
+              </label>
+              <button type="button" class="btn btn-danger btn-xs" id="btnResetTimes">
+                Reset Times
+              </button>
+            </div>
+          </div>
+
+          <div class="steps-list" id="stepsContainer">
+            <!-- Dynamically rendered 14 steps -->
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Sticky Live Preview & Export -->
+      <aside class="sticky-panel">
+        <section class="card">
+          <div class="card-header">
+            <div class="step-title">
+              <span class="step-badge">Output</span>
+              <h2>Live Preview &amp; Export</h2>
+            </div>
+          </div>
+
+          <div class="preview-box" id="outputPreview" aria-live="polite"></div>
+
+          <div class="preview-actions">
+            <button type="button" class="btn btn-emerald" id="btnCopy">
+              <span id="copyIcon">&#128203;</span>
+              <span id="copyText">Copy Record</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="btnDownload">
+              <span>&#128229;</span> Download .txt
+            </button>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span>&#10004;</span>
+    <span id="toastMessage">Copied to clipboard!</span>
+  </div>
+
+  <script>
+    // Definition of the 14 timetable steps
+    const STEPS_CONFIG = [
+      { id: 1, label: "Order received", defaultVal: "02:10" },
+      { id: 2, label: "Security check completed", defaultVal: "1340" },
+      { id: 3, label: "DCT confirms spare node information and unplugs cable", defaultVal: "1351" },
+      { id: 4, label: "Spare node has been unplugged and removed", defaultVal: "1353" },
+      { id: 5, label: "Exited spare node datahall", defaultVal: "1354" },
+      { id: 6, label: "Entered faulty node datahall", defaultVal: "1355" },
+      { id: 7, label: "DCT confirms faulty node information and unplugs cable", defaultVal: "1357" },
+      { id: 8, label: "Nodes change completed", defaultVal: "1403" },
+      { id: 9, label: "DCT inspection and connection completed", defaultVal: "1410" },
+      { id: 10, label: "Left the faulty node datahall", defaultVal: "1411" },
+      { id: 11, label: "Entered spare node datahall", defaultVal: "1412" },
+      { id: 12, label: "Node installation completed", defaultVal: "1413" },
+      { id: 13, label: "DCT inspection and connection completed", defaultVal: "1417" },
+      { id: 14, label: "Left the datahall", defaultVal: "1420" }
+    ];
+
+    // DOM References
+    const rawNoticeEl = document.getElementById("rawNotice");
+    const recordDateEl = document.getElementById("recordDate");
+    const faultSnEl = document.getElementById("faultSn");
+    const faultLocationEl = document.getElementById("faultLocation");
+    const ticketNumberEl = document.getElementById("ticketNumber");
+    const replacementSnEl = document.getElementById("replacementSn");
+    const replacementLocationEl = document.getElementById("replacementLocation");
+    const toggle12HourEl = document.getElementById("toggle12Hour");
+    const formatLabelEl = document.getElementById("formatLabel");
+    const stepsContainerEl = document.getElementById("stepsContainer");
+    const outputPreviewEl = document.getElementById("outputPreview");
+    const toastEl = document.getElementById("toast");
+    const toastMessageEl = document.getElementById("toastMessage");
+    const copyTextEl = document.getElementById("copyText");
+    const copyIconEl = document.getElementById("copyIcon");
+
+    let toastTimer = null;
+
+    function showToast(message) {
+      toastMessageEl.textContent = message;
+      toastEl.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove("show");
+      }, 2400);
+    }
+
+    // Parse HHMM, HH:MM, or h:mm AM/PM into { hours24, minutes } or null
+    function parseTimeParts(raw) {
+      if (!raw) return null;
+      const str = raw.trim().toUpperCase();
+
+      // 12-hour format: 1:05 PM, 12:30AM
+      const ampmMatch = str.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/);
+      if (ampmMatch) {
+        let h = parseInt(ampmMatch[1], 10);
+        const m = parseInt(ampmMatch[2], 10);
+        const period = ampmMatch[3];
+        if (h < 1 || h > 12 || m > 59) return null;
+        if (period === "AM") {
+          h = h === 12 ? 0 : h;
+        } else {
+          h = h === 12 ? 12 : h + 12;
+        }
+        return { hours24: h, minutes: m };
+      }
+
+      // 24-hour HH:MM
+      const colonMatch = str.match(/^(\d{1,2}):(\d{2})$/);
+      if (colonMatch) {
+        const h = parseInt(colonMatch[1], 10);
+        const m = parseInt(colonMatch[2], 10);
+        if (h > 23 || m > 59) return null;
+        return { hours24: h, minutes: m };
+      }
+
+      // Compact HHMM (e.g. 0210, 1403)
+      const compactMatch = str.match(/^(\d{3,4})$/);
+      if (compactMatch) {
+        const padded = compactMatch[1].padStart(4, "0");
+        const h = parseInt(padded.slice(0, 2), 10);
+        const m = parseInt(padded.slice(2, 4), 10);
+        if (h > 23 || m > 59) return null;
+        return { hours24: h, minutes: m };
+      }
+
+      return null;
+    }
+
+    function toInputTimeValue(parts) {
+      if (!parts) return "";
+      return `${String(parts.hours24).padStart(2, "0")}:${String(parts.minutes).padStart(2, "0")}`;
+    }
+
+    function formatTimeParts(parts, use12Hour) {
+      if (!parts) return "";
+      const mm = String(parts.minutes).padStart(2, "0");
+      if (!use12Hour) {
+        return `${String(parts.hours24).padStart(2, "0")}:${mm}`;
+      }
+      const period = parts.hours24 >= 12 ? "PM" : "AM";
+      const h12 = parts.hours24 % 12 === 0 ? 12 : parts.hours24 % 12;
+      return `${String(h12).padStart(2, "0")}:${mm} ${period}`;
+    }
+
+    function getCurrentTimeParts() {
+      const now = new Date();
+      return { hours24: now.getHours(), minutes: now.getMinutes() };
+    }
+
+    function getTodayDDMMYYYY() {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const yyyy = now.getFullYear();
+      return `${dd}/${mm}/${yyyy}`;
+    }
+
+    // Render all 14 timetable rows with time selector + text input
+    function renderSteps() {
+      stepsContainerEl.innerHTML = "";
+      const use12Hour = toggle12HourEl.checked;
+
+      STEPS_CONFIG.forEach((step, index) => {
+        const parts = parseTimeParts(step.defaultVal);
+
+        const row = document.createElement("div");
+        row.className = "step-row";
+
+        const num = document.createElement("div");
+        num.className = "step-num";
+        num.textContent = step.id;
+
+        const label = document.createElement("div");
+        label.className = "step-label";
+        label.textContent = step.label;
+
+        const picker = document.createElement("input");
+        picker.type = "time";
+        picker.className = "step-picker";
+        picker.id = `picker-${step.id}`;
+        picker.value = toInputTimeValue(parts);
+        picker.title = "Select time (24h picker syncs to 12h/24h display)";
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "step-input";
+        input.id = `step-${step.id}`;
+        input.value = parts ? formatTimeParts(parts, use12Hour) : step.defaultVal;
+        input.placeholder = use12Hour ? "hh:mm AM/PM" : "HH:MM";
+
+        picker.addEventListener("input", () => {
+          const picked = parseTimeParts(picker.value);
+          if (picked) {
+            input.value = formatTimeParts(picked, toggle12HourEl.checked);
+          } else {
+            input.value = "";
+          }
+          updatePreview();
+        });
+
+        input.addEventListener("input", () => {
+          const parsed = parseTimeParts(input.value);
+          if (parsed) {
+            picker.value = toInputTimeValue(parsed);
+          }
+          updatePreview();
+        });
+
+        input.addEventListener("blur", () => {
+          const parsed = parseTimeParts(input.value);
+          if (parsed) {
+            input.value = formatTimeParts(parsed, toggle12HourEl.checked);
+            picker.value = toInputTimeValue(parsed);
+            updatePreview();
+          }
+        });
+
+        const actions = document.createElement("div");
+        actions.className = "step-actions";
+
+        const btnNow = document.createElement("button");
+        btnNow.type = "button";
+        btnNow.className = "btn btn-secondary btn-xs";
+        btnNow.textContent = "Now";
+        btnNow.title = "Stamp current time";
+        btnNow.addEventListener("click", () => {
+          const nowParts = getCurrentTimeParts();
+          picker.value = toInputTimeValue(nowParts);
+          input.value = formatTimeParts(nowParts, toggle12HourEl.checked);
+          updatePreview();
+        });
+        actions.appendChild(btnNow);
+
+        if (index > 0) {
+          const btnPrev = document.createElement("button");
+          btnPrev.type = "button";
+          btnPrev.className = "btn btn-secondary btn-xs";
+          btnPrev.textContent = "Prev";
+          btnPrev.title = "Copy previous step time";
+          btnPrev.addEventListener("click", () => {
+            const prevId = STEPS_CONFIG[index - 1].id;
+            const prevInput = document.getElementById(`step-${prevId}`);
+            const prevPicker = document.getElementById(`picker-${prevId}`);
+            if (prevInput) {
+              input.value = prevInput.value;
+              if (prevPicker) picker.value = prevPicker.value;
+              updatePreview();
+            }
+          });
+          actions.appendChild(btnPrev);
+        }
+
+        row.appendChild(num);
+        row.appendChild(label);
+        row.appendChild(picker);
+        row.appendChild(input);
+        row.appendChild(actions);
+        stepsContainerEl.appendChild(row);
+      });
+    }
+
+    function reformatAllSteps(use12Hour) {
+      STEPS_CONFIG.forEach((step) => {
+        const input = document.getElementById(`step-${step.id}`);
+        const picker = document.getElementById(`picker-${step.id}`);
+        if (!input) return;
+        const parsed = parseTimeParts(input.value) || parseTimeParts(picker?.value);
+        if (parsed) {
+          input.value = formatTimeParts(parsed, use12Hour);
+          if (picker) picker.value = toInputTimeValue(parsed);
+        }
+      });
+      updatePreview();
+    }
+
+    // Helper: extract location (包间/机柜/机位) into "Private Room: X, Rack: Y, Slot: Z"
+    function extractLocation(lineText) {
+      if (!lineText) return "";
+      const roomMatch = lineText.match(/包间\s*[：:]\s*([^，,\s]+)/);
+      const rackMatch = lineText.match(/机柜\s*[：:]\s*([^，,\s]+)/);
+      const unitMatch = lineText.match(/机位\s*[：:]\s*([^，,\s]+)/);
+
+      if (roomMatch && rackMatch && unitMatch) {
+        return `Private Room: ${roomMatch[1].trim()}, Rack: ${rackMatch[1].trim()}, Slot: ${unitMatch[1].trim()}`;
+      }
+      return lineText.trim();
+    }
+
+    function parseNotice(showNotification = true) {
+      const text = rawNoticeEl.value || "";
+
+      const ticketMatch =
+        text.match(/银河\s*Z\s*单号\s*[：:]\s*(Z[A-Za-z0-9]+)/i) ||
+        text.match(/单号\s*[：:]\s*(Z[A-Za-z0-9]+)/i) ||
+        text.match(/(Z\d{10,})/i) ||
+        text.match(/单号\s*[：:]\s*([^\s，,]+)/);
+      const rawTicket = ticketMatch ? ticketMatch[1].trim() : "";
+      const formattedTicket = rawTicket ? `Galaxy Z Ticket No.: ${rawTicket}` : "";
+
+      const faultSnMatch = text.match(/故障\s*SN\s*[：:]\s*([A-Za-z0-9_-]+)/i);
+      const faultSn = faultSnMatch ? faultSnMatch[1].trim() : "";
+
+      const repSnMatch = text.match(/备机\s*SN\s*[：:]\s*([A-Za-z0-9_-]+)/i);
+      const repSn = repSnMatch ? repSnMatch[1].trim() : "";
+
+      const faultLocLine = (text.match(/故障机器位置\s*[：:]\s*([^\r\n]+)/) || [])[1] || "";
+      const faultLoc = extractLocation(faultLocLine);
+
+      const repLocLine = (text.match(/备机位置\s*[：:]\s*([^\r\n]+)/) || [])[1] || "";
+      const repLoc = extractLocation(repLocLine);
+
+      faultSnEl.value = faultSn;
+      faultLocationEl.value = faultLoc;
+      ticketNumberEl.value = formattedTicket;
+      replacementSnEl.value = repSn;
+      replacementLocationEl.value = repLoc;
+
+      updatePreview();
+      if (showNotification) {
+        showToast("Notification parsed successfully!");
+      }
+    }
+
+    function buildRecordText() {
+      const use12Hour = toggle12HourEl.checked;
+      const lines = [
+        "Whole machine ticket record",
+        "@整机故障换机通知",
+        "",
+        `Date: ${recordDateEl.value.trim()}`
+      ];
+
+      STEPS_CONFIG.forEach((step) => {
+        const input = document.getElementById(`step-${step.id}`);
+        const rawVal = input ? input.value.trim() : "";
+        const parsed = parseTimeParts(rawVal);
+        const formattedVal = parsed ? formatTimeParts(parsed, use12Hour) : rawVal;
+        lines.push(`- ${step.label} - ${formattedVal}`);
+      });
+
+      lines.push("");
+      lines.push(`Faulty SN: ${faultSnEl.value.trim()}`);
+      lines.push(`Faulty Machine Location: ${faultLocationEl.value.trim()}`);
+      lines.push(`Ticket Number: ${ticketNumberEl.value.trim()}`);
+      lines.push(`Replacement SN: ${replacementSnEl.value.trim()}`);
+      lines.push(`Replacement Location: ${replacementLocationEl.value.trim()}`);
+
+      return lines.join("\n");
+    }
+
+    function updatePreview() {
+      outputPreviewEl.textContent = buildRecordText();
+    }
+
+    function copyRecord() {
+      const text = buildRecordText();
+      try {
+        const tempArea = document.createElement("textarea");
+        tempArea.value = text;
+        tempArea.style.position = "fixed";
+        tempArea.style.left = "-9999px";
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempArea);
+      } catch (err) {
+        // Fallback ignored if restricted
+      }
+
+      copyTextEl.textContent = "Copied!";
+      copyIconEl.innerHTML = "&#10004;";
+      showToast("Record copied to clipboard!");
+
+      setTimeout(() => {
+        copyTextEl.textContent = "Copy Record";
+        copyIconEl.innerHTML = "&#128203;";
+      }, 1800);
+    }
+
+    function downloadRecord() {
+      const text = buildRecordText();
+      const rawTicketField = ticketNumberEl.value.trim();
+      const zMatch = rawTicketField.match(/(Z[A-Za-z0-9]+)/i);
+      const ticket = zMatch
+        ? zMatch[1]
+        : rawTicketField.replace(/[^A-Za-z0-9_-]/g, "") || "Record";
+      const filename = `Ticket_${ticket}.txt`;
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast(`Downloaded ${filename}`);
+    }
+
+    // Event listeners
+    document.getElementById("btnParse").addEventListener("click", () => parseNotice(true));
+    rawNoticeEl.addEventListener("input", () => parseNotice(false));
+
+    document.getElementById("btnClearNotice").addEventListener("click", () => {
+      rawNoticeEl.value = "";
+      rawNoticeEl.focus();
+    });
+
+    document.getElementById("btnToday").addEventListener("click", () => {
+      recordDateEl.value = getTodayDDMMYYYY();
+      updatePreview();
+      showToast("Date set to today.");
+    });
+
+    toggle12HourEl.addEventListener("change", () => {
+      const use12Hour = toggle12HourEl.checked;
+      formatLabelEl.textContent = use12Hour ? "12h (AM/PM)" : "24h (HH:MM)";
+      reformatAllSteps(use12Hour);
+    });
+
+    document.getElementById("btnResetTimes").addEventListener("click", () => {
+      STEPS_CONFIG.forEach((step) => {
+        const input = document.getElementById(`step-${step.id}`);
+        const picker = document.getElementById(`picker-${step.id}`);
+        if (input) input.value = "";
+        if (picker) picker.value = "";
+      });
+      updatePreview();
+      showToast("All step times cleared.");
+    });
+
+    document.getElementById("btnCopy").addEventListener("click", copyRecord);
+    document.getElementById("btnDownload").addEventListener("click", downloadRecord);
+
+    [recordDateEl, faultSnEl, faultLocationEl, ticketNumberEl, replacementSnEl, replacementLocationEl].forEach((el) => {
+      el.addEventListener("input", updatePreview);
+    });
+
+    // Initialize
+    renderSteps();
+    parseNotice(false);
+  </script>
+</body>
+</html>
+
+```
